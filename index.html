@@ -23,7 +23,7 @@ button{border:0;color:inherit;font-weight:900;font-size:14px;cursor:pointer;back
 button:active{transform:scale(.92)}button big{display:block;font-size:28px}
 .card{display:flex;align-items:center;gap:12px;padding:12px}.card>span{font-size:30px}.card div{flex:1}.card small{display:block;opacity:.75}
 .card button{background:#ffd45c;color:#2a2350;padding:9px 14px}.card button:disabled{opacity:.45}
-nav{display:grid;grid-template-columns:repeat(4,1fr);margin:0 10px 10px;padding:4px}nav button{background:none;font-size:12px}nav .on{background:#fff;color:#2a2350}
+nav{display:grid;grid-template-columns:repeat(5,1fr);margin:0 10px 10px;padding:4px}nav button{background:none;font-size:12px}nav .on{background:#fff;color:#2a2350}
 #body{transform-origin:125px 245px;animation:br 2.6s ease-in-out infinite}.eye{transform-box:fill-box;transform-origin:center;animation:bl 4s infinite}
 #tail{transform-origin:170px 205px;animation:wag 1.5s ease-in-out infinite}.shut{display:none}
 .sleep .eye,.sleep #mouth{display:none}.sleep .shut{display:inline}.sleep #tail{animation:none}.sleep #body{animation-duration:4.5s}
@@ -59,7 +59,11 @@ header,#stats,main,nav{position:relative}
 .card{background:linear-gradient(120deg,#252b3bee,#131720ee)}#stage{border-radius:22px;border:1px solid #c9a45c40;overflow:hidden;box-shadow:inset 0 0 50px #0008}
 nav button{display:flex;flex-direction:column;align-items:center;gap:3px}nav svg{width:21px;height:21px}nav .on{background:linear-gradient(160deg,#f3d694,#c2984c)}
 </style><style>.trio{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.trio button{padding:12px 4px;background:linear-gradient(160deg,#f3d694,#b8893b);color:#17130a;font-weight:900;border:0}
-.pads{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:auto 0}.pads button{height:130px;opacity:.4}.pads button.lit{opacity:1;box-shadow:0 0 35px #fff8}#game{overflow:auto}.wide{flex:none}</style></head><body><div id="app">
+.pads{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:auto 0}.pads button{height:130px;opacity:.4}.pads button.lit{opacity:1;box-shadow:0 0 35px #fff8}#game{overflow:auto}.wide{flex:none}</style><style>.box{grid-column:span 1}.trio{grid-template-columns:1fr 1fr}.hero{border-color:#f3d694}
+.vs{display:flex;align-items:center;justify-content:space-around;margin:20px 0}.vs em{font-size:30px;font-weight:900;color:#f3d694}.f{display:flex;flex-direction:column;align-items:center}.hit{animation:hit .6s}
+.rnd{padding:12px;margin:8px 0;border-radius:12px;animation:in .4s}.ok{background:#2f8f6655}.no{background:#b0404f55}
+.chest{margin:80px auto 20px;width:150px;height:100px;position:relative;background:linear-gradient(#8a5a2a,#4a2d14);border:5px solid #d6b36a;border-radius:8px}.chest i{position:absolute;left:-5px;right:-5px;bottom:100%;height:45px;background:#9b6832;border:5px solid #d6b36a;border-radius:60px 60px 0 0;transform-origin:left bottom;animation:lid 1s .5s forwards}.chest b{position:absolute;inset:-30px 20px auto;height:30px;border-radius:50%;background:#ffe9a8;filter:blur(18px);animation:in 1.5s}
+@keyframes hit{30%{transform:scale(1.3) rotate(-6deg);filter:drop-shadow(0 0 18px #fff)}}@keyframes in{from{opacity:0;transform:translateY(15px)}}@keyframes lid{to{transform:rotate(-35deg)}}</style></head><body><div id="app">
 <header><div id="who" class="chip" onclick="profile()"></div><div id="coins" class="chip"></div></header><div id="stats"></div>
 <main id="main"></main><nav class="glass" id="nav"></nav><div id="game"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -114,11 +118,18 @@ function build(){if(M)scene.remove(M.root);const k=p.kind,[a,b]=COL[k],dk=k=='pa
  if(p.worn.includes('hat')){cyl(.55,.07,0x15161b,.69);cyl(.36,.5,0x15161b,.95);cyl(.37,.09,0x9b1c31,.76)}
  if(p.worn.includes('crown')){const y=p.worn.includes('hat')?1.28:.75;cyl(.33,.14,0xd4a537,y);for(let i=0;i<6;i++)mesh(cone,0xd4a537,[Math.sin(i*1.047)*.28,y+.18,Math.cos(i*1.047)*.28],[.09,.26,.09],head)}
  if(p.clean<35)for(const v of[[.5,1.2,.45],[-.4,.7,.65],[.2,1.5,.5]])mesh(ball,0x4a3524,v,[.14,.1,.1],body);
- M={root,body,head,tail,eyes,ears}}
+ const orbit=new THREE.Group();root.add(orbit);const E=evo(),glow=(m,c)=>{m.material.emissive.set(c);return m};
+ if(E>0)glow(mesh(new THREE.TorusGeometry(1.15,.025,8,60),0xf3d694,[0,.05,0],[1,1,1],root,[1.5708,0,0]),0xa8792a);
+ if(E>1)for(let i=0;i<5;i++)glow(mesh(new THREE.OctahedronGeometry(1),[0x6fe0ff,0xd98cff,0x7dffb0][i%3],[Math.sin(i*1.257)*1.4,1.5+(i%2)*.5,Math.cos(i*1.257)*1.4],[.09,.15,.09],orbit),0x2a3a66);
+ if(E>2)glow(mesh(new THREE.TorusGeometry(.5,.045,10,48),0xffe08a,[0,k=='bunny'?1.75:1.15,0],[1,1,1],head,[1.5708,0,0]),0xd0a030);
+ M={root,body,head,tail,eyes,ears,orbit}}
 function init(){R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.domElement.id='pet';
  scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(36,1,.1,50);cam.position.set(0,2.6,7.6);cam.lookAt(0,1.45,0);
  scene.add(new THREE.HemisphereLight(0xdfe8ff,0x20222b,.75));const sun=new THREE.DirectionalLight(0xfff0dd,.9);sun.position.set(3,6,5);sun.castShadow=true;scene.add(sun);const rim=new THREE.DirectionalLight(0x7aa2ff,.7);rim.position.set(-4,3,-4);scene.add(rim);
  const floor=mesh(new THREE.CylinderGeometry(1.9,2.1,.2,40),0x2b303c,[0,-.12,0],[1,1,1],scene);floor.receiveShadow=true;
+ const art=(x,c1,c2)=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,128);gr.addColorStop(0,c1);gr.addColorStop(1,c2);g.fillStyle=gr;g.fillRect(0,0,128,128);g.fillStyle='#ffe9b0';g.beginPath();g.arc(88,38,16,0,7);g.fill();g.fillStyle='#1d2438';g.beginPath();g.moveTo(0,128);g.lineTo(44,58);g.lineTo(72,98);g.lineTo(94,74);g.lineTo(128,128);g.fill();
+  mesh(new THREE.BoxGeometry(1,1,.06),0xb08d57,[x,3,-1.6],[.98,.98,1],scene);const q=new THREE.Mesh(new THREE.PlaneGeometry(.86,.86),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));q.position.set(x,3,-1.55);scene.add(q)};
+ art(-1.45,'#3b4a7a','#d98a6a');art(1.45,'#1c3a52','#6fb8a8');
  const put=(g,c,pos,sc=[1,1,1],r)=>{const m=mesh(g,c,pos,sc,scene,r);m.receiveShadow=true;return m},S=new THREE.SphereGeometry(1,24,18),C=(a,b,h)=>new THREE.CylinderGeometry(a,b,h,28);
  put(new THREE.TorusGeometry(1.45,.05,8,60),0xb08d57,[0,0,0],[1,1,1],[1.5708,0,0]);
  put(C(.3,.22,.18),0x8b2f3a,[1.35,.08,.75]);for(let i=0;i<9;i++)put(S,0x9a6a3a,[1.35+Math.sin(i*2.4)*.14,.19,.75+Math.cos(i*2.4)*.14],[.07,.06,.07]);
@@ -140,10 +151,10 @@ function loop(ms){requestAnimationFrame(loop);const el=R.domElement,w=el.clientW
  body.scale.y=1+Math.sin(t*(s?1.3:2.4))*.02-(s?.1:0);
  head.rotation.set(s?.45:!m?look.y*.2:m=='eat'?.35+Math.sin(t*14)*.2:m=='nod'?Math.sin(t*10)*.25:0,s?0:look.x*.5+Math.sin(t*.7)*.12,m=='shake'?Math.sin(t*22)*.25:s?.15:0);head.position.y=s?1.8:2.05;
  tail.rotation.y=s?0:Math.sin(t*(m?11:2.5))*.45;const happy=t<pet_until;const blink=s||t%4<.13?.1:1;eyes.forEach(e=>e.scale.set(1.28,1.28*(happy?.14:blink),1.15));
- if(ears[0])ears[0].rotation.x=t%6<.3?Math.sin(t*30)*.2:0;dust.rotation.y=Math.sin(t*.1)*.3;dust.position.y=Math.sin(t*.4)*.1;const q=m=='ball'?1-(until-t)/2.4:0,bx=-1.4+Math.sin(q*3.14)*1.4,by=.24+Math.abs(Math.sin(q*9.42))*1.6,bz=.8+Math.sin(q*3.14)*.7;toy.forEach(o=>o.position.set(bx,by,bz));if(q){root.position.y=Math.max(0,Math.sin(q*18))*.35;head.rotation.y=(bx)*.45;head.rotation.x=-by*.18}R.render(scene,cam)}
+ if(ears[0])ears[0].rotation.x=t%6<.3?Math.sin(t*30)*.2:0;dust.rotation.y=Math.sin(t*.1)*.3;dust.position.y=Math.sin(t*.4)*.1;const q=m=='ball'?1-(until-t)/2.4:0,bx=-1.4+Math.sin(q*3.14)*1.4,by=.24+Math.abs(Math.sin(q*9.42))*1.6,bz=.8+Math.sin(q*3.14)*.7;toy.forEach(o=>o.position.set(bx,by,bz));if(q){root.position.y=Math.max(0,Math.sin(q*18))*.35;head.rotation.y=(bx)*.45;head.rotation.x=-by*.18}M.orbit.rotation.y=t*.8;M.orbit.position.y=Math.sin(t*2)*.1;R.render(scene,cam)}
 function show3d(){const st=$('stage');if(!st)return;if(!window.THREE){st.append('Не вдалося завантажити 3D. Перевір інтернет.');return}
- if(!R)init();const k=p.kind+p.worn+(p.clean<35);if(k!=key){key=k;build()}st.append(R.domElement)}
-const IC={food:'M4 3v7a3 3 0 006 0V3M7 3v18M17 21V3c-3 2-4 6-3 10h3',joy:'M12 21a9 9 0 100-18 9 9 0 000 18zM8 14q4 4 8 0M9 9h.01M15 9h.01',energy:'M13 2L4 14h7l-1 8 9-12h-7z',clean:'M12 3s7 7 7 12a7 7 0 01-14 0c0-5 7-12 7-12z',health:'M12 21S3 15 3 8.5A4.5 4.5 0 0112 6a4.5 4.5 0 019 2.500C21 15 12 21 12 21z',moon:'M20 15A9 9 0 019 4a9 9 0 1011 11z',home:'M3 11l9-8 9 8v10h-6v-6H9v6H3z',play:'M7 8h10a5 5 0 015 5v3a3 3 0 01-5 2l-2-2H9l-2 2a3 3 0 01-5-2v-3a5 5 0 015-5zM7 11v4M5 13h4',quest:'M8 4h8v6a4 4 0 01-8 0zM8 6H4c0 4 2 5 4 5M16 6h4c0 4-2 5-4 5M12 14v5M8 20h8',shop:'M5 8h14l-1 13H6zM9 8V6a3 3 0 016 0v2'};
+ if(!R)init();const k=p.kind+evo()+p.worn+(p.clean<35);if(k!=key){key=k;build()}st.append(R.domElement)}
+const IC={arena:'M4 4l9 9M20 4l-9 9M7 15l-3 3 2 2 3-3M17 15l3 3-2 2-3-3',food:'M4 3v7a3 3 0 006 0V3M7 3v18M17 21V3c-3 2-4 6-3 10h3',joy:'M12 21a9 9 0 100-18 9 9 0 000 18zM8 14q4 4 8 0M9 9h.01M15 9h.01',energy:'M13 2L4 14h7l-1 8 9-12h-7z',clean:'M12 3s7 7 7 12a7 7 0 01-14 0c0-5 7-12 7-12z',health:'M12 21S3 15 3 8.5A4.5 4.5 0 0112 6a4.5 4.5 0 019 2.500C21 15 12 21 12 21z',moon:'M20 15A9 9 0 019 4a9 9 0 1011 11z',home:'M3 11l9-8 9 8v10h-6v-6H9v6H3z',play:'M7 8h10a5 5 0 015 5v3a3 3 0 01-5 2l-2-2H9l-2 2a3 3 0 01-5-2v-3a5 5 0 015-5zM7 11v4M5 13h4',quest:'M8 4h8v6a4 4 0 01-8 0zM8 6H4c0 4 2 5 4 5M16 6h4c0 4-2 5-4 5M12 14v5M8 20h8',shop:'M5 8h14l-1 13H6zM9 8V6a3 3 0 016 0v2'};
 const ic=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${IC[n]}"/></svg>`;
 const card=(i,t,s,btn,fn,off)=>`<div class="card glass"><span>${i}</span><div>${t}<small>${s}</small></div>${btn?`<button ${off?'disabled':''} onclick="${fn}">${btn}</button>`:''}</div>`;
 const btn=(i,t,fn)=>`<button class="act" onclick="${fn}">${ic(i)}${t}</button>`;
@@ -152,12 +163,13 @@ function render(){$('app').style.setProperty('--bg',ROOMS[p.room][3]);
  $('who').innerHTML=`<div class="ava">${lv()}</div><div class="who">${p.name}<small>${KINDS[p.kind][0]} · досвід ${p.xp%100}/100</small><div id="xp"><i style="width:${p.xp%100}%"></i></div></div>`;$('coins').textContent=p.coins+' монет';
  $('stats').innerHTML=[['Ситість','food'],['Настрій','joy'],['Енергія','energy'],['Чистота','clean'],['Здоровʼя','health']].map(([n,k])=>`<div class="stat">${ic(k)}${n}<em>${Math.round(p[k])}%</em><i><b style="width:${p[k]}%;background:${p[k]<25?'#ff5d6c':'#7fd1b9'}"></b></i></div>`).join('');
  let h='';
- if(tab=='home')h=`<div id="stage" class="${p.sleep?'sleep':''}" style="${p.sleep?'filter:brightness(.6)':''}"><div id="msg">${note}</div></div><div class="row">${btn('food','Їжа',"foodMenu()")}${btn('clean','Купати',"act('wash')")}${btn('moon',p.sleep?'Будити':'Спати',"act('sleep')")}${btn('health','Лікувати',"act('med')")}</div><div class="trio"><button onclick="ball()">Кинути м’яч</button><button onclick="trick()">Трюк</button><button onclick="gift()">Подарунок дня</button></div>`;
+ if(tab=='home')h=`<div id="stage" class="${p.sleep?'sleep':''}" style="${p.sleep?'filter:brightness(.6)':''}"><div id="msg">${note}</div></div><div class="row">${btn('food','Їжа',"foodMenu()")}${btn('clean','Купати',"act('wash')")}${btn('moon',p.sleep?'Будити':'Спати',"act('sleep')")}${btn('health','Лікувати',"act('med')")}</div><div class="trio"><button onclick="ball()">Кинути м’яч</button><button onclick="trick()">Трюк</button><button onclick="gift()">Подарунок дня</button><button class="box" onclick="chest()">${chestLeft()?"Скриня зачинена":"Відкрити скриню"}</button></div>`;
  if(tab=='play')h=card('🧺','Лови смаколики','20 секунд, уникай бомб','Грати','catchGame()')+card('🧠','Знайди пару','Відкрий усі 8 пар','Грати','memory()')+card('','Повтори сигнал','Що далі, то довша послідовність','Грати','simon()')+card('🎡','Колесо удачі','Раз на день, до 100 монет','Крутити','wheel()',p.daily==p.day);
+ if(tab=='arena')h=arenaHtml();
  if(tab=='quest')h='<b>Завдання на сьогодні</b>'+Object.entries(QUESTS).map(([id,[i,t,n,r]])=>card(i,t,`${Math.min(p.done[id]||0,n)} із ${n}, нагорода ${r} монет`,p.got.includes(id)?'✓':'Забрати',`claim('${id}')`,p.got.includes(id)||(p.done[id]||0)<n)).join('')+'<b>Досягнення</b>'+ACH.map(([i,t,s,ok])=>card(ok()?i:'🔒',t,s)).join('');
  if(tab=='shop')h='<b>Прикраси</b>'+Object.entries(ITEMS).map(([id,[i,t,c]])=>card(i,t,p.owned.includes(id)?'Куплено':c+' монет',p.worn.includes(id)?'Зняти':p.owned.includes(id)?'Одягти':'Купити',`buy('${id}')`)).join('')+'<b>Кімнати</b>'+Object.entries(ROOMS).map(([id,[i,t,c]])=>card(i,t,p.rooms.includes(id)?'Доступна':c+' монет',p.room==id?'✓':p.rooms.includes(id)?'Обрати':'Купити',`room('${id}')`,p.room==id)).join('');
  $('main').innerHTML=h;show3d();
- $('nav').innerHTML=[['home','Дім'],['play','Ігри'],['quest','Завдання'],['shop','Магазин']].map(([id,t])=>`<button class="${tab==id?'on':''}" onclick="go('${id}')">${ic(id)}${t}</button>`).join('')}
+ $('nav').innerHTML=[['home','Дім'],['play','Ігри'],['arena','Арена'],['quest','Завдання'],['shop','Магазин']].map(([id,t])=>`<button class="${tab==id?'on':''}" onclick="go('${id}')">${ic(id)}${t}</button>`).join('')}
 function go(t){tab=t;note='';tick();render()}
 function say(t){note=t;tg?.HapticFeedback?.impactOccurred('light');render();clearTimeout(timer);timer=setTimeout(()=>{note='';if($('msg'))$('msg').textContent=''},2500)}
 function fx(e,n=6){const s=$('stage');if(!s)return;for(let i=0;i<n;i++){const d=document.createElement('div');d.className='fx';d.textContent=e;d.style.cssText=`left:${10+Math.random()*75}%;top:${35+Math.random()*45}%;animation-delay:${i*.1}s`;s.append(d);setTimeout(()=>d.remove(),2600)}}
@@ -184,6 +196,29 @@ function simon(){if(!ready())return render();const C=['#e0565f','#e2b64c','#4fae
  const flash=n=>{pads[n].classList.add('lit');setTimeout(()=>pads[n].classList.remove('lit'),300)};
  const next=()=>{lock=true;i=0;seq.push(Math.random()*4|0);$('sh').textContent='Раунд '+seq.length;seq.forEach((n,j)=>setTimeout(()=>flash(n),600+j*500));setTimeout(()=>lock=false,600+seq.length*500)};
  pads.forEach((b,n)=>b.onclick=()=>{if(lock)return;flash(n);if(n!=seq[i])return finish((seq.length-1)*6,`Пройдено раундів: ${seq.length-1}`);if(++i==seq.length){lock=true;setTimeout(next,500)}});next()}
+const TR={str:['Сила','Штанга'],spd:['Швидкість','Біг'],int:['Розум','Головоломки']},LEAGUES=['Бронза','Срібло','Золото','Платина','Діамант','Легенда'],LC=['#c07a45','#c9d1dc','#f3c64f','#7fd8d0','#6fb4ff','#d98cff'];
+const RIVALS=['Барсик','Грім','Тінь','Комета','Вихор','Блискавка','Титан','Фенікс'];
+const st=k=>(p.tr||{})[k]||5,power=()=>st('str')+st('spd')+st('int')+lv()*3,evo=()=>lv()>=10?3:lv()>=6?2:lv()>=3?1:0,league=()=>Math.min(5,(p.wins||0)/3|0);
+const badge=(i,z=58)=>`<svg width="${z}" height="${z}" viewBox="0 0 60 60"><path d="M30 3l23 9v18c0 14-10 23-23 27C17 53 7 44 7 30V12z" fill="${LC[i]}33" stroke="${LC[i]}" stroke-width="3"/><path d="M30 15l4.500 10 11 1-8 7.500 2.500 11-10-6-10 6 2.500-11-8-7.500 11-1z" fill="${LC[i]}"/></svg>`;
+function train(k){tick();if(p.sleep)return alert('Тваринка спить');if(p.energy<15)return alert('Замало енергії, нехай поспить');p.tr={...p.tr,[k]:st(k)+2};p.energy-=15;p.food=clamp(p.food-5);p.xp+=15;save();tg?.HapticFeedback?.impactOccurred('medium');render()}
+const chestLeft=()=>Math.max(0,(p.chest||0)+108e5-Date.now());
+function chest(){const l=chestLeft();if(l)return alert(`Скриня відкриється через ${Math.ceil(l/6e4)} хв`);const c=15+(Math.random()*35|0),x=10+(Math.random()*30|0);p.chest=Date.now();p.coins+=c;p.xp+=x;save();
+ open_(`<div class="chest"><i></i><b></b></div><h2>+${c} монет, +${x} досвіду</h2><button class="wide" onclick="closeSheet()">Забрати</button>`)}
+function arenaHtml(){const i=league(),n=p.wins||0;return `<div class="card glass hero">${badge(i,70)}<div><b>Ліга «${LEAGUES[i]}»</b><small>Перемог: ${n} · бойова міць ${power()}</small></div></div>`
+ +card('',`Суперник: ${RIVALS[n%8]}`,`Міць ${rival().power}, нагорода ${30+i*15} монет`,'Бій','fight()')+card('','Дуель з другом','Надішли виклик у Telegram','Кинути виклик','challenge()')
+ +'<b>Тренування (15 енергії)</b>'+Object.entries(TR).map(([k,[n,d]])=>card('',`${n}: ${st(k)}`,d,'Тренувати',`train('${k}')`)).join('')}
+function rival(){const n=p.wins||0,v=5+n*1.4|0;return{name:RIVALS[n%8],str:v+(n%3),spd:v,int:v+((n+1)%3),lvl:1+(n/3|0),get power(){return this.str+this.spd+this.int+this.lvl*3}}}
+function fight(friend){tick();if(p.sleep||p.energy<10||p.health<30)return alert(p.sleep?'Тваринка спить':p.energy<10?'Замало енергії':'Спершу вилікуй тваринку');const r=friend||rival();p.energy-=10;
+ open_(`<h2>Бій із ${r.name}</h2><div class="vs"><div class="f" id="me">${badge(league(),90)}<b>${p.name}</b></div><em>VS</em><div class="f" id="en">${badge(Math.min(5,r.lvl/3|0),90)}<b>${r.name}</b></div></div><div id="log"></div>`);
+ let w=0,l=0,i=0;const keys=Object.keys(TR);
+ const round=()=>{const k=keys[i],a=Math.round(st(k)*(.8+Math.random()*.4)+lv()),b=Math.round(r[k]*(.8+Math.random()*.4)+r.lvl),win=a>=b;win?w++:l++;
+  $('log').insertAdjacentHTML('beforeend',`<div class="rnd ${win?'ok':'no'}">${TR[k][0]}: ${a} проти ${b}</div>`);const h=$(win?'me':'en');h.classList.remove('hit');void h.offsetWidth;h.classList.add('hit');tg?.HapticFeedback?.impactOccurred('heavy');
+  if(++i<3)return setTimeout(round,900);const won=w>l,prize=won?(friend?20:30+league()*15):5;if(won&&!friend)p.wins=(p.wins||0)+1;p.coins+=prize;p.xp+=won?30:10;save();
+  $('log').insertAdjacentHTML('beforeend',`<h2>${won?'Перемога!':'Поразка'} +${prize} монет</h2><button class="wide" onclick="closeSheet()">Далі</button>`)};setTimeout(round,900)}
+const Q=new URLSearchParams(location.search),BOT=(Q.get('bot')||'').replace(/\W/g,'');
+function challenge(){if(!BOT)return alert('Онови файл бота та відкрий гру новою кнопкою');const link=`https://t.me/${BOT}?start=d_${p.kind}_${st('str')}_${st('spd')}_${st('int')}_${lv()}`,u='https://t.me/share/url?url='+encodeURIComponent(link)+'&text='+encodeURIComponent(`${p.name}, рівень ${lv()}, міць ${power()}. Чия тваринка краща?`);tg?.openTelegramLink?tg.openTelegramLink(u):window.open(u)}
+function duel(){const[k,a,b,c,l]=(Q.get('duel')||'').split('_');if(!p||!KINDS[k])return;const n=v=>Math.min(999,+v||5),r={name:'друга ('+KINDS[k][0]+')',str:n(a),spd:n(b),int:n(c),lvl:n(l)};
+ sheet('Тобі кинули виклик',`<p>Суперник: ${KINDS[k][0]}, рівень ${r.lvl}</p><button class="wide" id="go">Прийняти бій</button>`);$('go').onclick=()=>fight(r)}
 function ready(){tick();if(p.sleep||p.energy<12){tab='home';say(p.sleep?'Тсс, я сплю':'Я втомився, хочу спати');return false}return true}
 function finish(coins,msg){$('game').style.display='none';p.joy=clamp(p.joy+30);p.energy=clamp(p.energy-12);p.coins+=coins;p.xp+=10+coins;count('play');save();tab='home';say(msg);play('jump',3);fx('★')}
 const open_=h=>{$('game').innerHTML=h;$('game').style.display='flex'};
@@ -200,6 +235,6 @@ function memory(){if(!ready())return;
  if(first.textContent==d[i]){first=null;if(++pairs==8)setTimeout(()=>finish(Math.max(10,48-moves*2),`Усі пари за ${moves} ходів!`),500)}else{lock=true;setTimeout(()=>{b.textContent=first.textContent='❔';first=null;lock=false},700)}})}
 function choose(){open_('<h2>Кого візьмеш додому?</h2><input id="nm" maxlength="12" placeholder="Ім’я тваринки"><div class="row">'+Object.entries(KINDS).map(([k,v])=>`<button onclick="create('${k}')">${v[0]}</button>`).join('')+'</div>')}
 function create(kind){p={kind,name:$('nm').value.replace(/[<>&]/g,'').trim()||KINDS[kind][0],food:60,joy:70,energy:80,clean:70,health:100,xp:0,coins:50,sleep:false,owned:[],worn:[],t:Date.now()};fix();save();$('game').style.display='none';render();say('Привіт, друже!')}
-if(p){tick();render()}else choose();
+if(p){tick();render();duel()}else choose();
 setInterval(()=>{if(p&&tab=='home'&&$('game').style.display!='flex'){tick();render()}},30000);
 </script></body></html>
