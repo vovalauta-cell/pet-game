@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Пухнастий дім</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:"Comic Sans MS","Segoe UI",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:#2d2350;color:#2d2350;height:100dvh;display:flex;justify-content:center}
+#app{width:100%;max-width:440px;display:flex;flex-direction:column}
+header{color:#fff;padding:10px 14px;display:flex;justify-content:space-between;font-weight:bold}
+#bars{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:0 10px 10px;color:#fff;text-align:center;font-size:18px}
+.bar{height:9px;background:#ffffff30;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;transition:width .4s}
+#room{flex:1;position:relative;overflow:hidden;background:linear-gradient(#ffd9a8 68%,#b9785a 68%);transition:filter .6s}
+#room.night{filter:brightness(.55) saturate(.8) hue-rotate(20deg)}
+#win{position:absolute;top:7%;left:8%;width:90px;height:90px;border:7px solid #fff;border-radius:45px 45px 8px 8px;background:#8fd3ff;font-size:40px;text-align:center;line-height:76px}
+#pet{position:absolute;bottom:8%;left:50%;width:250px;margin-left:-125px;cursor:pointer}
+#body{transform-origin:50% 95%;animation:breathe 2.4s ease-in-out infinite}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
+.shut{display:none}.sleep .eye{display:none}.sleep .shut{display:inline}.sleep #body{animation:breathe 4s ease-in-out infinite;transform:rotate(-4deg)}
+#tail{transform-origin:170px 190px;animation:wag 1.6s ease-in-out infinite}.sleep #tail{animation:none}
+.play #pet{animation:jump .6s ease-in-out 4}.eat #mouth{transform-box:fill-box;transform-origin:center;animation:chew .3s 6}
+.fx{position:absolute;font-size:34px;pointer-events:none;animation:float 1.6s ease-out forwards}
+@keyframes breathe{50%{transform:scale(1.03,.97)}}@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@keyframes wag{50%{transform:rotate(14deg)}}@keyframes jump{50%{transform:translateY(-80px) rotate(6deg)}}
+@keyframes chew{50%{transform:scaleY(2.2)}}@keyframes float{to{transform:translateY(-140px);opacity:0}}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px}
+button{border:0;border-radius:18px;background:#fff;color:#2d2350;font-size:15px;font-weight:bold;padding:12px 4px;box-shadow:0 5px 0 #9a86d6;cursor:pointer}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 #9a86d6}
+#msg{position:absolute;top:4%;right:5%;max-width:50%;background:#fff;border-radius:16px;padding:8px 12px;font-size:14px}
+#panel{position:fixed;inset:0;background:#2d2350ee;display:none;flex-direction:column;justify-content:center;gap:12px;padding:24px;text-align:center;overflow:auto}
+#panel h2{color:#fff}#field{position:relative;height:55vh;background:#8fd3ff;border-radius:20px;overflow:hidden;touch-action:none}
+#field span{position:absolute;font-size:36px}
+@media(prefers-reduced-motion:reduce){#body,#tail,.eye{animation:none!important}}
+</style></head><body><div id="app">
+<header><span id="who"></span><span id="coins"></span></header><div id="bars"></div>
+<div id="room"><div id="win">☀️</div><div id="msg"></div><svg id="pet" viewBox="0 0 250 260" aria-label="Твоя тваринка"></svg></div>
+<nav><button onclick="act('feed')">🍗 Годувати</button><button onclick="game()">🎮 Грати</button><button onclick="act('wash')">🛁 Купати</button>
+<button onclick="act('sleep')" id="sl"></button><button onclick="shop()">🛍️ Магазин</button><button onclick="act('daily')">🎁 Бонус</button></nav>
+</div><div id="panel"></div>
+<script>
+const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();
+const $=id=>document.getElementById(id), KEY='pet-v1';
+const KINDS={cat:['Котик','#f4a340','#ffe3bd'],dog:['Песик','#b7815a','#f3dcc4'],fox:['Лисичка','#ec6a2c','#fff3e8'],bunny:['Зайчик','#cfc8e8','#fff'],dragon:['Дракончик','#57b96b','#e2f29a']};
+const ITEMS={hat:['🎩 Капелюх',80,'<path d="M95 42h60v8H95zM105 4h40v40h-40z" fill="#2d2350"/><path d="M105 34h40v8h-40z" fill="#e4495b"/>'],
+bow:['🎀 Бантик',40,'<path d="M125 172l-28-13v28zM125 172l28-13v28z" fill="#e4495b"/><circle cx="125" cy="172" r="8" fill="#b92d43"/>'],
+glass:['👓 Окуляри',60,'<g fill="none" stroke="#2d2350" stroke-width="5"><circle cx="98" cy="105" r="19"/><circle cx="152" cy="105" r="19"/><path d="M117 105h16"/></g>'],
+crown:['👑 Корона',200,'<path d="M92 50l-5-40 22 20 16-28 16 28 22-20-5 40z" fill="#ffd23f" stroke="#c99a00" stroke-width="3"/>']};
+let p=null;try{p=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+const clamp=v=>Math.max(0,Math.min(100,v)), save=()=>{try{localStorage.setItem(KEY,JSON.stringify(p))}catch(e){}};
+const level=()=>Math.floor(p.xp/100)+1;
+function tick(){const now=Date.now(),h=(now-p.t)/36e5;p.t=now;
+ p.food=clamp(p.food-8*h*(p.sleep?.5:1));p.joy=clamp(p.joy-6*h*(p.sleep?.5:1));p.clean=clamp(p.clean-4*h);
+ p.energy=clamp(p.energy+(p.sleep?25:-4)*h);
+ p.health=clamp(p.health+([p.food,p.joy,p.clean].some(v=>v<15)?-5:2)*h);save()}
+function draw(){const[,c,l]=KINDS[p.kind],k=p.kind,s=`fill="${c}"`;
+ const ears={cat:`<path d="M65 80L62 22l50 33zM185 80l3-58-50 33z" ${s}/>`,fox:`<path d="M62 90L45 8l72 45zM188 90l17-82-72 45z" ${s}/>`,
+ dog:`<path d="M75 55q-55 5-40 90 30 10 45-40zM175 55q55 5 40 90-30 10-45-40z" fill="#7d5236"/>`,
+ bunny:`<g ${s}><ellipse cx="95" cy="40" rx="17" ry="55"/><ellipse cx="155" cy="40" rx="17" ry="55"/></g><g fill="#f7b6c8"><ellipse cx="95" cy="35" rx="7" ry="38"/><ellipse cx="155" cy="35" rx="7" ry="38"/></g>`,
+ dragon:`<path d="M80 65L65 15l40 35zM170 65l15-50-40 35z" fill="#f2c14e"/><path d="M75 165L10 110l5 80zM175 165l65-55-5 80z" fill="#3d8f57"/>`}[k];
+ const tail={bunny:`<circle cx="190" cy="215" r="22" fill="${l}"/>`,dragon:`<path d="M165 215q70 20 62-50l18 6-23-35-16 38 12-3q0 30-55 18z" ${s}/>`}[k]
+ ||`<path d="M170 215q65 5 50-70" fill="none" stroke="${c}" stroke-width="${k=='fox'?38:20}" stroke-linecap="round"/>`;
+ const sad=Math.min(p.food,p.joy,p.clean,p.health)<25;
+ $('pet').innerHTML=`<ellipse cx="125" cy="247" rx="85" ry="11" opacity=".2"/><g id="body"><g id="tail">${tail}</g>${ears}
+ <ellipse cx="125" cy="192" rx="62" ry="55" ${s}/><ellipse cx="125" cy="205" rx="36" ry="38" fill="${l}"/>
+ <ellipse cx="92" cy="240" rx="25" ry="13" ${s}/><ellipse cx="158" cy="240" rx="25" ry="13" ${s}/>
+ <ellipse cx="125" cy="108" rx="77" ry="68" ${s}/><ellipse cx="125" cy="140" rx="40" ry="27" fill="${l}"/>
+ <g class="eye" fill="#2d2350"><circle cx="98" cy="105" r="12"/><circle cx="152" cy="105" r="12"/><g fill="#fff"><circle cx="102" cy="101" r="4"/><circle cx="156" cy="101" r="4"/></g></g>
+ <path class="shut" d="M85 105q13 12 26 0M139 105q13 12 26 0" fill="none" stroke="#2d2350" stroke-width="5" stroke-linecap="round"/>
+ <ellipse cx="125" cy="128" rx="9" ry="6" fill="#6b3550"/><path id="mouth" d="${sad?'M110 154q15-13 30 0':'M110 144q15 16 30 0'}" fill="none" stroke="#6b3550" stroke-width="4" stroke-linecap="round"/>
+ <g fill="#ff7b8a" opacity=".4"><circle cx="73" cy="130" r="11"/><circle cx="177" cy="130" r="11"/></g>
+ ${p.clean<35?'<g fill="#6b4a32" opacity=".6"><circle cx="75" cy="85" r="9"/><circle cx="150" cy="195" r="12"/><circle cx="170" cy="75" r="6"/></g>':''}
+ ${p.worn.map(i=>ITEMS[i][2]).join('')}</g>`;
+ $('pet').style.width=(Math.min(level(),8)*8+200)+'px';
+ $('who').textContent=`${p.name}, рівень ${level()}`;$('coins').textContent=`🪙 ${p.coins}`;
+ $('bars').innerHTML=[['🍗','food'],['😊','joy'],['⚡','energy'],['🧼','clean'],['❤️','health']].map(([e,k])=>`<div>${e}<div class="bar"><i style="width:${p[k]}%;background:${p[k]<25?'#ff5c6c':'#7ee08a'}"></i></div></div>`).join('');
+ $('room').classList.toggle('night',p.sleep);$('room').classList.toggle('sleep',p.sleep);$('win').textContent=p.sleep?'🌙':'☀️';
+ $('sl').textContent=p.sleep?'☀️ Будити':'💤 Спати'}
+const say=t=>{$('msg').textContent=t;tg?.HapticFeedback?.impactOccurred('light')};
+function fx(e,n=6){for(let i=0;i<n;i++){const d=document.createElement('div');d.className='fx';d.textContent=e;d.style.left=15+Math.random()*70+'%';d.style.top=40+Math.random()*40+'%';d.style.animationDelay=i*.12+'s';$('room').append(d);setTimeout(()=>d.remove(),2600)}}
+function anim(c){$('room').classList.add(c);setTimeout(()=>$('room').classList.remove(c),2500)}
+function act(a){tick();
+ if(a=='sleep'){p.sleep=!p.sleep;say(p.sleep?'На добраніч…':'Доброго ранку!')}
+ else if(a=='daily'){const d=new Date().toDateString();if(p.daily==d)say('Бонус уже забрано, приходь завтра');else{p.daily=d;p.coins+=50;fx('🪙');say('+50 монет!')}}
+ else if(p.sleep)say('Тсс, я сплю');
+ else{const k=a=='feed'?'food':'clean';if(p[k]>90)say(a=='feed'?'Я не голодний':'Я вже чистий');
+  else{p[k]=clamp(p[k]+30);p.xp+=20;p.coins+=5;say(a=='feed'?'Ням-ням!':'Буль-буль!');fx(a=='feed'?'🍗':'🫧',a=='feed'?5:14);if(a=='feed')anim('eat')}}
+ save();draw()}
+function pet(){if(!p.sleep){fx('💛',3);anim('play');say('Хі-хі!')}else fx('💤',3)}
+$('pet').onclick=pet;
+const panel=h=>{$('panel').innerHTML=h;$('panel').style.display='flex'}, shut=()=>{$('panel').style.display='none';draw()};
+function shop(){panel('<h2>Магазин</h2>'+Object.entries(ITEMS).map(([id,[n,price]])=>`<button onclick="buy('${id}')">${n}: ${p.worn.includes(id)?'зняти':p.owned.includes(id)?'одягнути':price+' 🪙'}</button>`).join('')+`<button onclick="buy('med')">💊 Ліки: 30 🪙</button><button onclick="shut()">Закрити</button>`)}
+function buy(id){const price=id=='med'?30:ITEMS[id][1];
+ if(p.worn.includes(id))p.worn=p.worn.filter(x=>x!=id);else if(p.owned.includes(id))p.worn.push(id);
+ else if(p.coins<price)return say('Бракує монет'),shut();
+ else{p.coins-=price;if(id=='med')p.health=clamp(p.health+50);else{p.owned.push(id);p.worn.push(id)}}
+ save();draw();shop()}
+function game(){tick();if(p.sleep||p.energy<15)return say(p.sleep?'Тсс, я сплю':'Я втомився'),draw();
+ panel('<h2>Лови смаколики! <span id="sc">0</span></h2><div id="field"><span id="catcher" style="bottom:4px;left:40%">🧺</span></div>');
+ const f=$('field'),c=$('catcher');let score=0,time=0,items=[];
+ f.onpointermove=f.onpointerdown=e=>{c.style.left=Math.max(0,Math.min(f.clientWidth-40,e.clientX-f.getBoundingClientRect().left-20))+'px'};
+ const loop=setInterval(()=>{time+=50;
+  if(time%600==0){const el=document.createElement('span'),bad=Math.random()<.25;el.textContent=bad?'💣':['🍎','🍪','🐟','🥕'][Math.random()*4|0];el.style.left=Math.random()*(f.clientWidth-40)+'px';f.append(el);items.push({el,y:-30,bad})}
+  items=items.filter(o=>{o.y+=7;o.el.style.top=o.y+'px';
+   if(o.y>f.clientHeight-75&&Math.abs(o.el.offsetLeft-c.offsetLeft)<38){score=Math.max(0,score+(o.bad?-3:1));$('sc').textContent=score;o.el.remove();return false}
+   if(o.y>f.clientHeight){o.el.remove();return false}return true});
+  if(time>=20000){clearInterval(loop);p.joy=clamp(p.joy+30);p.energy=clamp(p.energy-12);p.coins+=score*2;p.xp+=10+score*3;save();shut();say(`Зловив ${score}! +${score*2} монет`);fx('⭐');anim('play')}},50)}
+function choose(){panel('<h2>Кого візьмеш додому?</h2><input id="nm" maxlength="12" placeholder="Ім’я тваринки" style="padding:14px;border-radius:14px;border:0;font-size:16px">'+Object.entries(KINDS).map(([k,v])=>`<button onclick="create('${k}')">${v[0]}</button>`).join(''))}
+function create(kind){p={kind,name:$('nm').value.trim()||KINDS[kind][0],food:60,joy:70,energy:80,clean:70,health:100,xp:0,coins:50,sleep:false,daily:'',owned:[],worn:[],t:Date.now()};save();shut();say('Привіт, друже!')}
+if(p){tick();draw()}else choose();
+setInterval(()=>{if(p&&$('panel').style.display!='flex'){tick();draw()}},15000);
+</script></body></html>
